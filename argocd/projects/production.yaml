@@ -1,0 +1,50 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: production
+  namespace: argocd
+spec:
+  description: Production workloads across AWS EKS and GKE
+
+  sourceRepos:
+    - https://github.com/barry-patil/multi-cloud-gitops
+
+  destinations:
+    - namespace: production
+      server: https://kubernetes.default.svc
+      name: eks-prod
+    - namespace: production
+      server: https://34.100.0.1:443   # GKE cluster endpoint
+      name: gke-prod
+
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: apps
+      kind: StatefulSet
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: autoscaling
+      kind: HorizontalPodAutoscaler
+    - group: networking.k8s.io
+      kind: Ingress
+
+  roles:
+    - name: developer
+      description: Read-only access for developers
+      policies:
+        - p, proj:production:developer, applications, get, production/*, allow
+        - p, proj:production:developer, applications, sync, production/*, deny
+      groups:
+        - dev-team
+    - name: deployer
+      description: CI/CD service account for automated deploys
+      policies:
+        - p, proj:production:deployer, applications, sync, production/*, allow
+        - p, proj:production:deployer, applications, get, production/*, allow
