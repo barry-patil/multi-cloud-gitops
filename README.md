@@ -62,3 +62,9 @@ argocd app rollback <app-name> --revision <previous-sha>
 - Flux bootstrapped via `flux bootstrap github`
 - SageMaker endpoint running (deploy via `terraform/aws`)
 - Clusters registered in ArgoCD with service account credentials
+
+---
+
+## Architecture
+
+The full architecture diagram is in [architecture.drawio](./architecture.drawio). Open it at [app.diagrams.net](https://app.diagrams.net) — File → Open from Device → select the file.
